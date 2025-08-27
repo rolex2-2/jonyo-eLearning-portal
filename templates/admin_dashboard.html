@@ -8,6 +8,7 @@
             font-size: 2rem;
             font-weight: bold;
             margin-bottom: 2rem;
+            color: #1f2937;
         }
         .card-grid {
             display: grid;
@@ -49,6 +50,7 @@
             font-size: 1.25rem;
             font-weight: bold;
             margin-bottom: 0.5rem;
+            color: #1f2937;
         }
         .card p {
             color: #4b5563;
@@ -61,9 +63,16 @@
             border-radius: 0.375rem;
             text-decoration: none;
             font-weight: 500;
+            display: inline-block;
         }
         .card a:hover {
             background-color: #1d4ed8;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
         }
     </style>
     <div class="dashboard">
@@ -73,31 +82,39 @@
                 <div class="card-icon users"></div>
                 <h3>User Management</h3>
                 <p>Register, edit, or delete users.</p>
-                <a href="{{ url_for('register_learner') }}">Register Learner</a>
-                <a href="{{ url_for('register_teacher') }}">Register Teacher</a>
-                <a href="{{ url_for('bulk_register_learners') }}">Bulk Register</a>
-                <a href="{{ url_for('search_user') }}">Search Users</a>
+                <div class="button-group">
+                    <a href="{{ url_for('register_learner') }}">Register Learner</a>
+                    <a href="{{ url_for('register_teacher') }}">Register Teacher</a>
+                    <a href="{{ url_for('bulk_register_learners') }}">Bulk Register</a>
+                    <a href="{{ url_for('search_user') }}">Search Users</a>
+                </div>
             </div>
             <div class="card">
                 <div class="card-icon groups"></div>
                 <h3>Group Management</h3>
                 <p>Create groups and assign leaders.</p>
-                <a href="{{ url_for('create_group') }}">Create Group</a>
-                <a href="{{ url_for('assign_leader') }}">Assign Leader</a>
+                <div class="button-group">
+                    <a href="{{ url_for('create_group') }}">Create Group</a>
+                    <a href="{{ url_for('assign_leader') }}">Assign Leader</a>
+                </div>
             </div>
             <div class="card">
                 <div class="card-icon notes"></div>
                 <h3>Study Notes</h3>
                 <p>Post and view study materials.</p>
-                <a href="{{ url_for('post_note') }}">Post Note</a>
-                <a href="{{ url_for('view_notes') }}">View Notes</a>
+                <div class="button-group">
+                    <a href="{{ url_for('post_note') }}">Post Note</a>
+                    <a href="{{ url_for('view_notes') }}">View Notes</a>
+                </div>
             </div>
             <div class="card">
                 <div class="card-icon exams"></div>
                 <h3>Exams</h3>
                 <p>Post and view exams, download results.</p>
-                <a href="{{ url_for('post_exam') }}">Post Exam</a>
-                <a href="{{ url_for('view_exams') }}">View Exams</a>
+                <div class="button-group">
+                    <a href="{{ url_for('post_exam') }}">Post Exam</a>
+                    <a href="{{ url_for('view_exams') }}">View Exams</a>
+                </div>
             </div>
         </div>
     </div>

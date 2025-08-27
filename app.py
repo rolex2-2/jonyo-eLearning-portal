@@ -7,6 +7,12 @@ from utils import generate_learner_password, generate_teacher_password, generate
 import csv
 from io import StringIO
 from random import randint
+from io import BytesIO 
+import pandas as pd
+
+
+
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key_change_this'
@@ -136,30 +142,41 @@ def bulk_register_learners():
     form = BulkRegisterForm()
     if form.validate_on_submit():
         file = form.file.data
-        if file and file.filename.endswith('.csv'):
-            stream = StringIO(file.read().decode('UTF-8'))
-            csv_reader = csv.reader(stream)
-            next(csv_reader, None)  # Skip header
-            for row in csv_reader:
-                if len(row) < 3:
-                    continue
-                full_name, adm_no_str, grade_str = row
-                try:
-                    adm_no = int(adm_no_str)
-                    grade = int(grade_str)
-                    if grade not in [7, 8, 9]:
+        if file and file.filename.lower().endswith(('.xlsx', '.xls')):
+            try:
+                # Read Excel file
+                df = pd.read_excel(BytesIO(file.read()), engine='openpyxl')
+                for _, row in df.iterrows():
+                    if len(row) < 3:
                         continue
-                    if User.query.filter_by(adm_no=adm_no).first():
+                    full_name, adm_no_str, grade_str = row[0], row[1], row[2]
+                    try:
+                        adm_no = int(adm_no_str)
+                        grade = int(grade_str)
+                        if grade not in [7, 8, 9]:
+                            continue
+                        if User.query.filter_by(adm_no=adm_no).first():
+                            continue
+                        password = generate_learner_password(full_name, adm_no)
+                        username = f"L-{adm_no}"
+                        new_user = User(
+                            full_name=full_name,
+                            username=username,
+                            password=password,
+                            role='learner',
+                            adm_no=adm_no,
+                            grade=grade
+                        )
+                        db.session.add(new_user)
+                    except (ValueError, TypeError):
                         continue
-                    password = generate_learner_password(full_name, adm_no)
-                    username = f"L-{adm_no}"
-                    new_user = User(full_name=full_name, username=username, password=password, role='learner', adm_no=adm_no, grade=grade)
-                    db.session.add(new_user)
-                except ValueError:
-                    continue
-            db.session.commit()
-            flash('Bulk registration completed')
-            return redirect(url_for('dashboard'))
+                db.session.commit()
+                flash('Bulk registration completed successfully')
+                return redirect(url_for('dashboard'))
+            except Exception as e:
+                flash(f'Error processing Excel file: {str(e)}')
+        else:
+            flash('Please upload a valid Excel file (.xlsx or .xls)')
     return render_template('bulk_register.html', form=form)
 
 @app.route('/create_group', methods=['GET', 'POST'])
@@ -375,8 +392,18 @@ def search_user():
     form = SearchUserForm()
     users = []
     if form.validate_on_submit():
-        query = form.query.data
-        users = User.query.filter((User.full_name.ilike(f'%{query}%')) | (User.username.ilike(f'%{query}%'))).all()
+        query = form.query.data.strip()
+        if not query:
+            flash('Please enter a search query.')
+        else:
+            users = User.query.filter(
+                (User.full_name.ilike(f'%{query}%')) | (User.username.ilike(f'%{query}%'))
+            ).all()
+            if not users:
+                flash(f'No users found for query "{query}".')
+    else:
+        # Show all users by default if no query is submitted
+        users = User.query.all()
     return render_template('search_user.html', form=form, users=users)
 
 if __name__ == '__main__':
