@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+    <style>
+        .notes-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .notes-container h2 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #d1d5db;
+        }
+        .table th {
+            background: #f9fafb;
+            font-weight: bold;
+        }
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+        .btn {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            color: #1d4ed8;
+        }
+    </style>
+    <div class="notes-container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h2>Notes</h2>
+        {% if current_user.role in ['teacher', 'admin'] %}
+            <a href="{{ url_for('post_note') }}" class="btn" style="margin-bottom: 1rem;">Post New Note</a>
+        {% endif %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Grade</th>
+                    <th>Uploaded By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for note in notes %}
+                    <tr>
+                        <td>{{ note.title }}</td>
+                        <td>{{ note.grade }}</td>
+                        <td>{{ note.uploaded_by_user.full_name }}</td>
+                        <td><a href="{{ url_for('download_note', note_id=note.id) }}" class="btn">Download</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

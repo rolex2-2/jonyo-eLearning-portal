@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+    <style>
+        .results-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .results-container h2 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #d1d5db;
+        }
+        .table th {
+            background: #f9fafb;
+            font-weight: bold;
+        }
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+        .btn {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            color: #1d4ed8;
+        }
+    </style>
+    <div class="results-container">
+        <a href="{{ url_for('view_exams') }}" class="back-link">← Back to Exams</a>
+        <h2>Results for {{ exam.title }}</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                    <tr>
+                        <td>
+                            {% if result.user_id %}
+                                {{ result.user.full_name }}
+                            {% elif result.group_id %}
+                                Group: {{ result.group.name }}
+                            {% else %}
+                                Unknown
+                            {% endif %}
+                        </td>
+                        <td>{{ result.score }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ url_for('download_results', exam_id=exam.id) }}" class="btn">Download Results</a>
+    </div>
+{% endblock %}

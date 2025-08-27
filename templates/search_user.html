@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+    <style>
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .search-container h2 {
+            text-align: center;
+            font-size: 1.875rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .btn {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.375rem;
+            width: 100%;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #d1d5db;
+        }
+        .table th {
+            background: #f9fafb;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+        .table .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            width: auto;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            color: #1d4ed8;
+        }
+    </style>
+    <div class="search-container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h2>Search Users</h2>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.query.label }}
+                {{ form.query }}
+            </div>
+            <button type="submit" class="btn">{{ form.submit.label }}</button>
+        </form>
+        {% if users %}
+            <h3 style="font-size: 1.5rem; font-weight: bold; margin: 2rem 0 1rem;">Search Results</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.full_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.role | capitalize }}</td>
+                            <td><a href="{{ url_for('edit_user', user_id=user.id) }}" class="btn">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}
