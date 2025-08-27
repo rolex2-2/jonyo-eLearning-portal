@@ -11,3 +11,4 @@ werkzeug
 pandas
 reportlab
 openpyxl
+gunicorn
